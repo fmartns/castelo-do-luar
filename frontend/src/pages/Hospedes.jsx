@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { api, errosDeCampo, ApiError, query } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useConsulta } from '../lib/hooks.js';
+import { mascaraDocumento, mascaraTelefone } from '../lib/mascaras.js';
 import { podeEditar } from '../lib/permissoes.js';
 import { Aviso, Botao, CabecalhoPagina, Campo, Carregando, Cartao, Vazio } from '../components/ui.jsx';
 
@@ -34,8 +35,8 @@ export default function Hospedes() {
     setFormulario(hospede.id);
     setValores({
       nome: hospede.nome,
-      documento: hospede.documento || '',
-      telefone: hospede.telefone || '',
+      documento: mascaraDocumento(hospede.documento),
+      telefone: mascaraTelefone(hospede.telefone),
       email: hospede.email || '',
       observacoes: hospede.observacoes || '',
     });
@@ -101,7 +102,8 @@ export default function Hospedes() {
                 rotulo="CPF ou documento"
                 placeholder="Ex.: 000.000.000-00"
                 value={valores.documento}
-                onChange={(e) => setValores({ ...valores, documento: e.target.value })}
+                maxLength={20}
+                onChange={(e) => setValores({ ...valores, documento: mascaraDocumento(e.target.value) })}
                 erro={erros.documento}
               />
             </div>
@@ -111,7 +113,7 @@ export default function Hospedes() {
                 tipo="tel"
                 placeholder="Ex.: (47) 99109-1102"
                 value={valores.telefone}
-                onChange={(e) => setValores({ ...valores, telefone: e.target.value })}
+                onChange={(e) => setValores({ ...valores, telefone: mascaraTelefone(e.target.value) })}
                 erro={erros.telefone}
               />
               <Campo

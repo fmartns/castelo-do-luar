@@ -9,6 +9,7 @@ import { api, ApiError, errosDeCampo, query } from '../lib/api.js';
 import { useConsulta } from '../lib/hooks.js';
 import { data as formatarData } from '../lib/formatacao.js';
 import { useAuth } from '../lib/auth.jsx';
+import { mascaraContato } from '../lib/mascaras.js';
 import { podeEditar } from '../lib/permissoes.js';
 import { Aviso, Botao, CabecalhoPagina, Campo, Carregando, Cartao, Seletor, Selo, Vazio } from '../components/ui.jsx';
 
@@ -157,7 +158,7 @@ export default function Leads() {
                 rotulo="Telefone ou e-mail"
                 placeholder="Ex.: (21) 99771-2200"
                 value={valores.contato}
-                onChange={(e) => setValores({ ...valores, contato: e.target.value })}
+                onChange={(e) => setValores({ ...valores, contato: mascaraContato(e.target.value) })}
                 erro={erros.contato}
                 required
               />
