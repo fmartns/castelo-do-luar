@@ -358,6 +358,36 @@ textarea {
   cursor: not-allowed;
 }
 
+/* Botão só com ícone: discreto, redondo e com área de toque de 44px. */
+.botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.botao-icone:hover {
+  background: var(--azul-claro);
+  color: var(--azul-escuro);
+}
+
+.botao-icone svg {
+  width: 24px;
+  height: 24px;
+}
+
+.topo-mobile .botao-icone {
+  color: var(--navy);
+}
+
 .link-acao {
   background: none;
   border: none;

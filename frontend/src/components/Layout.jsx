@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { podeVer } from '../lib/permissoes.js';
-import { Botao, Carregando } from './ui.jsx';
+import { Botao, Carregando, IconeFechar, IconeMenu } from './ui.jsx';
 import logoCasteloDoLuar from '../assets/logo-castelo-do-luar.png';
 
 const ITENS_MENU = [
@@ -67,9 +67,15 @@ export default function Layout() {
   return (
     <div className={`app ${menuAberto ? 'app--menu-aberto' : ''}`}>
       <header className="topo-mobile">
-        <Botao variante="secundario" tamanho="grande" onClick={() => setMenuAberto((v) => !v)} aria-expanded={menuAberto}>
-          {menuAberto ? 'Fechar menu' : 'Menu'}
-        </Botao>
+        <button
+          type="button"
+          className="botao-icone"
+          aria-label={menuAberto ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={menuAberto}
+          onClick={() => setMenuAberto((v) => !v)}
+        >
+          <IconeMenu />
+        </button>
         <span className="marca marca--compacta">Castelo do Luar</span>
       </header>
 
@@ -78,9 +84,14 @@ export default function Layout() {
       )}
 
       <aside className="menu-lateral" aria-label="Menu principal">
-        <Botao className="menu-lateral__fechar" variante="secundario" onClick={() => setMenuAberto(false)}>
-          Fechar menu
-        </Botao>
+        <button
+          type="button"
+          className="botao-icone menu-lateral__fechar"
+          aria-label="Fechar menu"
+          onClick={() => setMenuAberto(false)}
+        >
+          <IconeFechar />
+        </button>
         <img className="menu-lateral__logo" src={logoCasteloDoLuar} alt="Castelo do Luar" />
 
 
