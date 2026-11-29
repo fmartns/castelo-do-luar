@@ -1,0 +1,148 @@
+# Castelo do Luar: Sistema Inteligente de Gestão Hoteleira
+
+Sistema web de gestão para a pousada **Castelo do Luar** (Penha/SC), desenvolvido como projeto de extensão do curso de Engenharia de Software da Univali. O sistema centraliza o calendário de reservas, o check-in e check-out, as tarefas de limpeza e manutenção, o relacionamento com leads, o controle financeiro e um painel de indicadores, além de uma tela de configurações para usuários, permissões e canais de venda.
+
+## Funcionalidades
+
+- **Painel:** indicadores do dia, ocupação e resultado de caixa (somente realizado).
+- **Calendário e reservas:** visão por período, cadastro, alteração e cancelamento de reservas, com bloqueio de sobreposição (anti-overbooking).
+- **Check-in e check-out:** só permite entrada com suíte limpa e sem manutenção em aberto; o check-out gera a tarefa de limpeza.
+- **Suítes e tarefas:** estado de limpeza e manutenção de cada suíte, e tarefas da equipe de operação.
+- **Hóspedes e leads:** cadastro de hóspedes e acompanhamento de interessados.
+- **Financeiro:** receitas e despesas, previstas ou realizadas, com vínculo a reserva ou suíte.
+- **Configurações:** dados da pousada, equipe e perfis, matriz de permissões e canais de venda (Booking e Airbnb, em modo simulado).
+- **Acesso seguro:** login com e-mail, senha e segundo fator (TOTP), com permissões por perfil: gestor, recepção, operação e financeiro.
+
+## Tecnologias
+
+| Camada | Tecnologias |
+| --- | --- |
+| Frontend | React 19, React Router 7, Vite 8, qrcode.react |
+| Backend | Python 3.13, Django 5.2, Django REST Framework, pyotp (2FA), WhiteNoise, Gunicorn |
+| Banco de dados | PostgreSQL (produção, Render) e SQLite (desenvolvimento local) |
+| Deploy | Render (Docker, com Blueprint em `render.yaml`) |
+
+## Estrutura do repositório
+
+```
+castelo-do-luar/
+├── backend/          API Django (apps: accounts, hospedagem, operacao, crm, financeiro, painel, canais, core)
+├── frontend/         Aplicação React (Vite)
+├── Dockerfile        Imagem de produção (compila o React e sobe o Django)
+├── render.yaml       Configuração do serviço e do banco no Render
+└── README.md
+```
+
+Em produção, o Django serve a API em `/api/` e também o frontend compilado. Não há um segundo serviço para o React.
+
+## Instalação e execução local
+
+### Pré-requisitos
+
+- Python 3.13
+- Node.js 22 (ou versão LTS recente)
+- npm
+
+### 1. Backend
+
+```bash
+cd backend
+python3.13 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate         # cria as tabelas
+python manage.py popular_demo    # carrega os dados de demonstração
+python manage.py runserver       # API em http://127.0.0.1:8000
+```
+
+Sem nenhuma variável de ambiente, o backend usa SQLite em `backend/db.sqlite3` e modo de desenvolvimento.
+
+### 2. Frontend
+
+Em outro terminal:
+
+```bash
+cd frontend
+npm i
+npm run dev                      # aplicação em http://localhost:5173
+```
+
+O Vite encaminha as chamadas `/api` para `http://127.0.0.1:8000`, então o backend precisa estar rodando.
+
+Para testar o frontend já compilado, servido pelo próprio Django:
+
+```bash
+cd frontend && npm run build
+cd ../backend && python manage.py runserver
+```
+
+Depois acesse `http://127.0.0.1:8000`.
+
+### 3. Testes automatizados
+
+```bash
+cd backend
+python manage.py test
+```
+
+## Variáveis de ambiente
+
+O modelo completo está em [`backend/.env.example`](backend/.env.example). Em desenvolvimento local, todas são opcionais. No Render, elas são configuradas no painel do serviço (a maioria já vem pelo `render.yaml`).
+
+| Variável | Uso |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Chave secreta do Django. Obrigatória com `DJANGO_DEBUG=0`. |
+| `DJANGO_DEBUG` | `1` em desenvolvimento, `0` em produção. |
+| `DJANGO_ALLOWED_HOSTS` | Hosts aceitos, separados por vírgula. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Origens HTTPS confiáveis para formulários. |
+| `DATABASE_URL` | URL do PostgreSQL. Sem ela, usa SQLite. |
+| `DJANGO_SECURE_SSL_REDIRECT` | `1` redireciona HTTP para HTTPS. |
+| `CARREGAR_DEMO` | `1` carrega os dados de demonstração ao iniciar o servidor. |
+
+O frontend não usa variáveis de ambiente, porque a API é servida pelo mesmo domínio.
+
+## Banco de dados
+
+- **Criação das tabelas:** as migrações do Django geram todas as tabelas. Basta rodar `python manage.py migrate` no banco vazio.
+- **Dados mínimos:** `python manage.py popular_demo` é idempotente e cria suítes, hóspedes, reservas, lançamentos, tarefas, leads e os quatro usuários de teste. Pode ser executado várias vezes sem duplicar registros.
+
+## Usuários de teste
+
+Todos usam a mesma senha e o mesmo segredo de 2FA.
+
+| Perfil | E-mail | Senha |
+| --- | --- | --- |
+| Gestor | helena@castelodoluar.com.br | CasteloDemo2026! |
+| Recepção | marina@castelodoluar.com.br | CasteloDemo2026! |
+| Operação | joana@castelodoluar.com.br | CasteloDemo2026! |
+| Financeiro | pedro@castelodoluar.com.br | CasteloDemo2026! |
+
+**Segundo fator (TOTP):** cadastre a chave `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` em um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) como chave manual, em conta baseada em tempo. Também é possível gerar o código no terminal:
+
+```bash
+cd backend
+python -c "import pyotp; print(pyotp.TOTP('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP').now())"
+```
+
+> Estas credenciais são apenas para demonstração e estão públicas neste repositório. Não use dados reais de hóspedes com elas e troque as senhas antes de qualquer uso de produção.
+
+## Deploy
+
+- **Aplicação pública:** [preencher com o link do Render após o deploy]
+- **Painel administrativo Django:** [link da aplicação]/admin/ (somente para diagnóstico técnico)
+
+Como publicar no Render:
+
+1. Crie uma conta no Render e conecte o repositório do GitHub.
+2. Escolha **New > Blueprint** e selecione o repositório. O Render lê o `render.yaml` e cria o serviço web e o banco PostgreSQL.
+3. Aguarde o build. O `Dockerfile` compila o React, roda as migrações e inicia o Gunicorn.
+4. Na primeira execução, `CARREGAR_DEMO=1` popula os dados de demonstração. Depois disso, altere a variável para `0` e troque as senhas dos usuários de teste.
+
+O plano gratuito do Render pode suspender o serviço por inatividade e o PostgreSQL gratuito tem prazo de validade. Confira o status antes de apresentar.
+
+## Equipe
+
+- Isac Paulo de Andrade
+- Filipe Martins da Silva
+- Giovanne Dutra
+- Gabriel Dutra
