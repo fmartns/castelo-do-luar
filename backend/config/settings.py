@@ -43,6 +43,9 @@ if os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
 CSRF_TRUSTED_ORIGINS = _env_lista("DJANGO_CSRF_TRUSTED_ORIGINS")
 if os.environ.get("RENDER_EXTERNAL_URL"):
     CSRF_TRUSTED_ORIGINS.append(os.environ["RENDER_EXTERNAL_URL"])
+if DEBUG:
+    # O Vite (porta 5173) encaminha /api mantendo o Origin do navegador, que o Django recusaria.
+    CSRF_TRUSTED_ORIGINS += ["http://127.0.0.1:5173", "http://localhost:5173"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
