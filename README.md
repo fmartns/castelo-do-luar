@@ -142,7 +142,6 @@ O plano gratuito do Render pode suspender o serviço por inatividade e o Postgre
 
 ## Equipe
 
-- Isac Paulo de Andrade
 - Filipe Martins da Silva
 - Giovanne Dutra
 - Gabriel Dutra
