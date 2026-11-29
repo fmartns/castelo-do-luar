@@ -93,14 +93,13 @@ export default function Login() {
           <p>Reservas, pessoas e rotina da pousada, em um só lugar.</p>
         </div>
         <JanelaArco />
-        <p className="login__rodape">Castelo do Luar · Sistema de uso interno</p>
+        <p className="login__rodape">© Castelo do Luar. Todos os direitos reservados.</p>
       </aside>
 
       <main className="login__formulario">
         <div className="login__caixa">
           {etapa === 'credenciais' && (
             <form onSubmit={entrar} noValidate>
-              <p className="login__passo">Acesso seguro · Etapa 1 de 2</p>
               <h1>Que bom ter você aqui.</h1>
               <p className="texto-apoio">Entre com sua conta para cuidar da rotina da pousada.</p>
 
@@ -129,7 +128,6 @@ export default function Login() {
               <Botao type="submit" tamanho="grande" disabled={enviando}>
                 {enviando ? 'Verificando…' : 'Continuar'}
               </Botao>
-              <p className="login__nota">Acesso exclusivo à equipe. Suas permissões são definidas pelo gestor.</p>
             </form>
           )}
 
