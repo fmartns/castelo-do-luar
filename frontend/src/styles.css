@@ -1090,13 +1090,12 @@ textarea {
   color: var(--branco);
 }
 
-/* A logo é escura e o painel é azul-marinho, então ela fica sobre um cartão claro para manter a leitura. */
+/* Versão clara da logo, própria para o fundo azul-marinho. A margem negativa tira o espaço vazio da imagem. */
 .login__logo {
   display: block;
-  width: 150px;
+  width: 190px;
   height: auto;
-  border-radius: 20px;
-  background: var(--branco);
+  margin: -34px 0 -34px -26px;
 }
 
 .login__chamada h2 {
@@ -1280,8 +1279,8 @@ textarea {
   }
 
   .login__logo {
-    width: 110px;
-    border-radius: 16px;
+    width: 140px;
+    margin: -24px 0 -24px -18px;
   }
 
   .login__ilustracao,

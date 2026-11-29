@@ -10,7 +10,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api, errosDeCampo } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { Aviso, Botao, Campo } from '../components/ui.jsx';
-import logoCasteloDoLuar from '../assets/logo-castelo-do-luar.png';
+import logoClara from '../assets/logo-castelo-do-luar-clara.png';
 
 /** Ilustração decorativa da janela em arco que aparece no painel esquerdo do login. */
 function JanelaArco() {
@@ -86,7 +86,7 @@ export default function Login() {
   return (
     <div className="login">
       <aside className="login__painel">
-        <img className="login__logo" src={logoCasteloDoLuar} alt="Castelo do Luar" />
+        <img className="login__logo" src={logoClara} alt="Castelo do Luar" />
         <div className="login__chamada">
           <p className="login__etiqueta">Seu dia, mais bem cuidado</p>
           <h2>Hospitalidade começa com uma gestão tranquila.</h2>
