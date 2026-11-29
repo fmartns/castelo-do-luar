@@ -1,0 +1,21 @@
+# Ambiente virtual e dependências locais
+backend/.venv/
+frontend/node_modules/
+
+# Artefatos de build
+frontend/dist/
+backend/staticfiles/
+
+# Banco local, variáveis de ambiente e caches
+backend/db.sqlite3
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.log
+
+# Sistema operacional e editores
+.DS_Store
+.vscode/
+.idea/
