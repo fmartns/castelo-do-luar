@@ -1,76 +1,36 @@
 /**
  * Inventário de suítes: ocupação, limpeza e manutenção como estados independentes.
  *
- * O gestor cadastra e edita suítes. A operação só altera limpeza e manutenção, e a
- * recepção apenas consulta. Os botões aparecem conforme o nível de cada perfil.
+ * O gestor cadastra e edita suítes em páginas próprias. A operação só altera limpeza e
+ * manutenção, e a recepção apenas consulta. Os botões aparecem conforme o nível de cada perfil.
  */
-import { useState } from 'react';
-import { api, ApiError, errosDeCampo } from '../lib/api.js';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api, ApiError } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useConsulta } from '../lib/hooks.js';
 import { moeda } from '../lib/formatacao.js';
 import { podeEditar, temNivel } from '../lib/permissoes.js';
-import { Aviso, Botao, CabecalhoPagina, Campo, Carregando, Cartao, Selo, Vazio } from '../components/ui.jsx';
+import { Aviso, Botao, CabecalhoPagina, Carregando, Cartao, Selo, Vazio } from '../components/ui.jsx';
 
-const VAZIO = { codigo: '', nome: '', capacidade: '2', tarifa_base: '', descricao: '' };
-
-/** Página de suítes com cards de estado e formulário de cadastro para o gestor. */
+/** Página de suítes com cards de estado e acesso às páginas de cadastro e edição para o gestor. */
 export default function Suites() {
   const { usuario } = useAuth();
   const { dados, erro, carregando, recarregar } = useConsulta('/suites/');
-  const [formulario, setFormulario] = useState(null);
-  const [valores, setValores] = useState(VAZIO);
-  const [erros, setErros] = useState({});
-  const [aviso, setAviso] = useState(null);
-  const [salvando, setSalvando] = useState(false);
+  const localizacao = useLocation();
+  const navigate = useNavigate();
+  const [aviso, setAviso] = useState(() =>
+    localizacao.state?.aviso ? { tom: 'sucesso', texto: localizacao.state.aviso } : null,
+  );
   const [ocupadoId, setOcupadoId] = useState(null);
 
   const gestor = podeEditar(usuario, 'suites');
   const podeEstados = temNivel(usuario, 'suites', ['completo', 'estados']);
 
-  /** Abre o formulário vazio de nova suíte. */
-  function nova() {
-    setFormulario('nova');
-    setValores(VAZIO);
-    setErros({});
-    setAviso(null);
-  }
-
-  /** Abre o formulário preenchido com a suíte escolhida. */
-  function editar(suite) {
-    setFormulario(suite.id);
-    setValores({
-      codigo: suite.codigo,
-      nome: suite.nome,
-      capacidade: String(suite.capacidade),
-      tarifa_base: String(suite.tarifa_base),
-      descricao: suite.descricao || '',
-    });
-    setErros({});
-    setAviso(null);
-  }
-
-  /** Grava a suíte nova ou alterada. Nome e número duplicados voltam como erro no campo. */
-  async function salvar(evento) {
-    evento.preventDefault();
-    setSalvando(true);
-    setAviso(null);
-    try {
-      if (formulario === 'nova') {
-        await api.post('/suites/', valores);
-      } else {
-        await api.patch(`/suites/${formulario}/`, valores);
-      }
-      setAviso({ tom: 'sucesso', texto: 'Suíte salva com sucesso.' });
-      setFormulario(null);
-      recarregar();
-    } catch (erro) {
-      setErros(errosDeCampo(erro));
-      setAviso({ tom: 'erro', texto: erro instanceof ApiError ? erro.message : 'Não foi possível salvar a suíte.' });
-    } finally {
-      setSalvando(false);
-    }
-  }
+  // A mensagem vinda da página de edição aparece uma vez e não volta ao recarregar a tela.
+  useEffect(() => {
+    if (localizacao.state?.aviso) navigate(localizacao.pathname, { replace: true, state: null });
+  }, [localizacao, navigate]);
 
   /** Muda limpeza ou manutenção da suíte pelo endpoint de estado. */
   async function mudarEstado(suite, corpo) {
@@ -93,79 +53,14 @@ export default function Suites() {
         descricao="Ocupação, limpeza e manutenção são estados independentes."
         acoes={
           gestor && (
-            <Botao tamanho="grande" onClick={nova}>
+            <Link to="/suites/nova" className="botao botao--primario botao--grande">
               Nova suíte
-            </Botao>
+            </Link>
           )
         }
       />
 
       {aviso && <Aviso tom={aviso.tom}>{aviso.texto}</Aviso>}
-
-      {formulario && gestor && (
-        <Cartao>
-          <form onSubmit={salvar} noValidate className="formulario">
-            <h2>{formulario === 'nova' ? 'Cadastrar suíte' : 'Editar suíte'}</h2>
-            <div className="campos-linha">
-              <Campo
-                rotulo="Número"
-                placeholder="Ex.: 05"
-                value={valores.codigo}
-                onChange={(e) => setValores({ ...valores, codigo: e.target.value })}
-                erro={erros.codigo}
-                required
-              />
-              <Campo
-                rotulo="Nome da suíte"
-                placeholder="Ex.: Aurora"
-                value={valores.nome}
-                onChange={(e) => setValores({ ...valores, nome: e.target.value })}
-                erro={erros.nome}
-                required
-              />
-            </div>
-            <div className="campos-linha">
-              <Campo
-                rotulo="Capacidade (pessoas)"
-                tipo="number"
-                min="1"
-                placeholder="Ex.: 2"
-                value={valores.capacidade}
-                onChange={(e) => setValores({ ...valores, capacidade: e.target.value })}
-                erro={erros.capacidade}
-                required
-              />
-              <Campo
-                rotulo="Tarifa base por noite (R$)"
-                tipo="number"
-                min="0"
-                step="0.01"
-                placeholder="Ex.: 280.00"
-                value={valores.tarifa_base}
-                onChange={(e) => setValores({ ...valores, tarifa_base: e.target.value })}
-                erro={erros.tarifa_base}
-                required
-              />
-            </div>
-            <Campo
-              rotulo="Descrição"
-              tipo="textarea"
-              rows={3}
-              placeholder="Ex.: cama de casal, varanda e vista para o jardim"
-              value={valores.descricao}
-              onChange={(e) => setValores({ ...valores, descricao: e.target.value })}
-            />
-            <div className="acoes-formulario">
-              <Botao variante="secundario" onClick={() => setFormulario(null)}>
-                Cancelar
-              </Botao>
-              <Botao type="submit" disabled={salvando}>
-                {salvando ? 'Salvando…' : 'Salvar suíte'}
-              </Botao>
-            </div>
-          </form>
-        </Cartao>
-      )}
 
       {erro && <Aviso tom="erro">{erro}</Aviso>}
       {carregando && !dados && <Carregando texto="Carregando suítes…" />}
@@ -245,9 +140,9 @@ export default function Suites() {
                   >
                     {suite.manutencao === 'em_andamento' ? 'Encerrar manutenção' : 'Bloquear por manutenção'}
                   </Botao>
-                  <button type="button" className="link-acao" onClick={() => editar(suite)}>
+                  <Link to={`/suites/${suite.id}/editar`} className="link-acao">
                     Ver e editar suíte →
-                  </button>
+                  </Link>
                 </div>
               )}
             </Cartao>

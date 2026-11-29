@@ -14,6 +14,7 @@ import Painel from './pages/Painel.jsx';
 import ReservaDetalhe from './pages/ReservaDetalhe.jsx';
 import ReservaForm from './pages/ReservaForm.jsx';
 import Reservas from './pages/Reservas.jsx';
+import SuiteForm from './pages/SuiteForm.jsx';
 import Suites from './pages/Suites.jsx';
 import Tarefas from './pages/Tarefas.jsx';
 
@@ -42,6 +43,8 @@ export default function App() {
         <Route path="/checkin" element={<Protegida area="checkin"><CheckIn /></Protegida>} />
         <Route path="/hospedes" element={<Protegida area="hospedes"><Hospedes /></Protegida>} />
         <Route path="/suites" element={<Protegida area="suites"><Suites /></Protegida>} />
+        <Route path="/suites/nova" element={<Protegida area="suites"><SuiteForm /></Protegida>} />
+        <Route path="/suites/:id/editar" element={<Protegida area="suites"><SuiteForm /></Protegida>} />
         <Route path="/tarefas" element={<Protegida area="tarefas"><Tarefas /></Protegida>} />
         <Route path="/leads" element={<Protegida area="leads"><Leads /></Protegida>} />
         <Route path="/financeiro" element={<Protegida area="financeiro"><Financeiro /></Protegida>} />
