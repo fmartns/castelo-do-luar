@@ -9,6 +9,7 @@ import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { podeVer } from '../lib/permissoes.js';
 import { Botao, Carregando } from './ui.jsx';
+import logoCasteloDoLuar from '../assets/logo-castelo-do-luar.png';
 
 const ITENS_MENU = [
   { area: 'painel', caminho: '/', rotulo: 'Painel' },
@@ -49,6 +50,15 @@ export default function Layout() {
     setMenuAberto(false);
   }, [localizacao.pathname]);
 
+  useEffect(() => {
+    if (!menuAberto) return undefined;
+    const fecharComEsc = (evento) => {
+      if (evento.key === 'Escape') setMenuAberto(false);
+    };
+    window.addEventListener('keydown', fecharComEsc);
+    return () => window.removeEventListener('keydown', fecharComEsc);
+  }, [menuAberto]);
+
   if (carregando) return <Carregando texto="Carregando a pousada…" />;
   if (!usuario) return <Navigate to="/login" replace />;
 
@@ -63,14 +73,16 @@ export default function Layout() {
         <span className="marca marca--compacta">Castelo do Luar</span>
       </header>
 
+      {menuAberto && (
+        <button type="button" className="menu-fundo" aria-label="Fechar menu" onClick={() => setMenuAberto(false)} />
+      )}
+
       <aside className="menu-lateral" aria-label="Menu principal">
-        <div className="marca">
-          <span className="marca__icone" aria-hidden="true">☾</span>
-          <span>
-            <strong>Castelo do Luar</strong>
-            <small>Gestão da pousada</small>
-          </span>
-        </div>
+        <Botao className="menu-lateral__fechar" variante="secundario" onClick={() => setMenuAberto(false)}>
+          Fechar menu
+        </Botao>
+        <img className="menu-lateral__logo" src={logoCasteloDoLuar} alt="Castelo do Luar" />
+
 
         <nav>
           <p className="menu-lateral__grupo">Área de trabalho</p>

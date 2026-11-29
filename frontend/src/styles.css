@@ -124,6 +124,20 @@ textarea {
   gap: 4px;
 }
 
+/* A logo tem margem branca ao redor, por isso os valores negativos aproximam o desenho do topo do menu. */
+.menu-lateral__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: -22px auto -22px;
+}
+
+/* Fundo escuro e botão de fechar existem só na gaveta do celular. */
+.menu-fundo,
+.menu-lateral .menu-lateral__fechar {
+  display: none;
+}
+
 .menu-lateral__grupo {
   margin: 8px 0 4px;
   font-size: 0.72rem;
@@ -1214,17 +1228,32 @@ textarea {
     z-index: 40;
     transform: translateX(-102%);
     transition: transform 0.2s ease;
-    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0);
   }
 
-  .menu-lateral .marca,
   .menu-lateral__rodape {
     margin-top: 0;
   }
 
   .app--menu-aberto .menu-lateral {
     transform: none;
-    box-shadow: 0 0 0 100vmax rgba(10, 20, 30, 0.35);
+  }
+
+  .menu-fundo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    padding: 0;
+    border: none;
+    background: rgba(10, 20, 30, 0.45);
+    cursor: pointer;
+  }
+
+  .menu-lateral .menu-lateral__fechar {
+    display: inline-flex;
+    position: relative;
+    z-index: 1;
+    align-self: flex-end;
   }
 
   .barra-superior {
