@@ -557,6 +557,20 @@ textarea {
   flex-wrap: wrap;
 }
 
+/* Data e botões de navegação têm a mesma largura e altura para ficarem alinhados na linha. */
+.navegacao-data > .botao,
+.navegacao-data > .campo--data {
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 0;
+}
+
+.navegacao-data .campo--data input {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+}
+
 .atalhos-periodo {
   display: flex;
   gap: 8px;
@@ -1600,8 +1614,20 @@ textarea {
     padding: 14px;
   }
 
-  .navegacao-data .botao {
-    flex: 1;
+  .navegacao-data {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .navegacao-data > .botao,
+  .navegacao-data > .campo--data {
+    width: 100%;
+    flex: none;
+  }
+
+  .navegacao-data .campo--data input {
+    height: 48px;
   }
 
   .cartao {

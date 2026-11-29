@@ -70,7 +70,7 @@ export default function Calendario() {
         <Botao variante="secundario" onClick={() => irPara(somarDias(dia, 1))}>
           Próximo
         </Botao>
-        <Botao variante="fantasma" onClick={() => irPara(hoje())}>
+        <Botao variante="secundario" onClick={() => irPara(hoje())}>
           Hoje
         </Botao>
       </div>

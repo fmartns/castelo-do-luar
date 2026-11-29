@@ -95,7 +95,7 @@ export default function CheckIn() {
         <Botao variante="secundario" onClick={() => setDia(somarDias(dia, 1))}>
           Próximo dia
         </Botao>
-        <Botao variante="fantasma" onClick={() => setDia(hoje())}>
+        <Botao variante="secundario" onClick={() => setDia(hoje())}>
           Hoje
         </Botao>
       </div>
