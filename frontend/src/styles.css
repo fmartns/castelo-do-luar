@@ -191,36 +191,6 @@ textarea {
   margin-top: 8px;
 }
 
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.marca strong,
-.marca small {
-  display: block;
-  line-height: 1.2;
-}
-
-.marca small {
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
-
-.marca__icone {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--azul-claro);
-  color: var(--navy);
-  font-size: 1.2rem;
-}
-
 .marca--compacta {
   font-weight: 700;
   color: var(--navy);
@@ -1120,28 +1090,13 @@ textarea {
   color: var(--branco);
 }
 
-.login__marca {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.login__marca strong,
-.login__marca small {
+/* A logo é escura e o painel é azul-marinho, então ela fica sobre um cartão claro para manter a leitura. */
+.login__logo {
   display: block;
-  line-height: 1.2;
-}
-
-.login__marca small {
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-
-.login__marca .marca__icone {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--branco);
+  width: 150px;
+  height: auto;
+  border-radius: 20px;
+  background: var(--branco);
 }
 
 .login__chamada h2 {
@@ -1183,6 +1138,12 @@ textarea {
 .login__caixa {
   width: 100%;
   max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login__caixa form {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1316,6 +1277,11 @@ textarea {
 
   .login__chamada h2 {
     font-size: 1.6rem;
+  }
+
+  .login__logo {
+    width: 110px;
+    border-radius: 16px;
   }
 
   .login__ilustracao,
