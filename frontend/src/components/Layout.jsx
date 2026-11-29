@@ -116,9 +116,6 @@ export default function Layout() {
       <div className="conteudo-app">
         <header className="barra-superior">
           <span>Pousada Castelo do Luar</span>
-          <span className="barra-superior__usuario">
-            {usuario.nome} · Perfil {usuario.perfil_nome}
-          </span>
         </header>
         <main className="conteudo" id="conteudo">
           <Outlet />

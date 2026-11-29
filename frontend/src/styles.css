@@ -250,11 +250,6 @@ textarea {
   color: var(--texto-suave);
 }
 
-.barra-superior__usuario {
-  color: var(--azul-escuro);
-  font-weight: 600;
-}
-
 .conteudo {
   padding: 28px;
   width: 100%;
