@@ -5,10 +5,10 @@ Sistema web de gestão para a pousada **Castelo do Luar** (Penha/SC), desenvolvi
 ## Funcionalidades
 
 - **Painel:** indicadores do dia, ocupação e resultado de caixa (somente realizado).
-- **Calendário e reservas:** visão por período, cadastro, alteração e cancelamento de reservas, com bloqueio de sobreposição (anti-overbooking).
+- **Calendário e reservas:** agenda do dia e grade de disponibilidade dos próximos 14 dias com a tarifa base de cada suíte (célula livre leva à nova reserva), cadastro, alteração e cancelamento de reservas, com bloqueio de sobreposição (anti-overbooking).
 - **Check-in e check-out:** só permite entrada com suíte limpa e sem manutenção em aberto; o check-out gera a tarefa de limpeza.
 - **Suítes e tarefas:** estado de limpeza e manutenção de cada suíte, e tarefas da equipe de operação.
-- **Hóspedes e leads:** cadastro de hóspedes e acompanhamento de interessados.
+- **Hóspedes e leads:** cadastro de hóspedes com histórico de estadias e acompanhamento de interessados.
 - **Financeiro:** receitas e despesas, previstas ou realizadas, com vínculo a reserva ou suíte.
 - **Configurações:** dados da pousada, equipe e perfis, matriz de permissões e canais de venda (Booking e Airbnb, em modo simulado).
 - **Acesso seguro:** login com e-mail, senha e segundo fator (TOTP), com permissões por perfil: gestor, recepção, operação e financeiro.
@@ -104,7 +104,7 @@ O frontend não usa variáveis de ambiente, porque a API é servida pelo mesmo d
 ## Banco de dados
 
 - **Criação das tabelas:** as migrações do Django geram todas as tabelas. Basta rodar `python manage.py migrate` no banco vazio.
-- **Dados mínimos:** `python manage.py popular_demo` é idempotente e cria suítes, hóspedes, reservas, lançamentos, tarefas, leads e os quatro usuários de teste. Pode ser executado várias vezes sem duplicar registros.
+- **Dados mínimos:** `python manage.py popular_demo` é idempotente e cria as oito suítes, hóspedes, reservas, lançamentos, tarefas, leads e os quatro usuários de teste. Pode ser executado várias vezes sem duplicar registros.
 
 ## Usuários de teste
 

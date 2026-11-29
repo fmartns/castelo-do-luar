@@ -7,6 +7,7 @@ import Calendario from './pages/Calendario.jsx';
 import CheckIn from './pages/CheckIn.jsx';
 import Configuracoes from './pages/Configuracoes.jsx';
 import Financeiro from './pages/Financeiro.jsx';
+import HospedeDetalhe from './pages/HospedeDetalhe.jsx';
 import Hospedes from './pages/Hospedes.jsx';
 import Leads from './pages/Leads.jsx';
 import Login from './pages/Login.jsx';
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/reservas/:id/editar" element={<Protegida area="reservas"><ReservaForm /></Protegida>} />
         <Route path="/checkin" element={<Protegida area="checkin"><CheckIn /></Protegida>} />
         <Route path="/hospedes" element={<Protegida area="hospedes"><Hospedes /></Protegida>} />
+        <Route path="/hospedes/:id" element={<Protegida area="hospedes"><HospedeDetalhe /></Protegida>} />
         <Route path="/suites" element={<Protegida area="suites"><Suites /></Protegida>} />
         <Route path="/suites/nova" element={<Protegida area="suites"><SuiteForm /></Protegida>} />
         <Route path="/suites/:id/editar" element={<Protegida area="suites"><SuiteForm /></Protegida>} />

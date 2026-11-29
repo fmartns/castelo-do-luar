@@ -43,6 +43,7 @@ export default function ReservaForm() {
 
   const [valores, setValores] = useState(() => ({
     ...ESTADO_INICIAL,
+    suite: parametros.get('suite') || '',
     entrada: parametros.get('data') || hoje(),
     saida: somarDias(parametros.get('data') || hoje(), 1),
   }));

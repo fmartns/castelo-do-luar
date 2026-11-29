@@ -9,7 +9,7 @@ import { api, ApiError } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useConsulta } from '../lib/hooks.js';
 import { dataHora, data as formatarData, moeda } from '../lib/formatacao.js';
-import { podeEditar } from '../lib/permissoes.js';
+import { podeEditar, podeVer } from '../lib/permissoes.js';
 import { Aviso, Botao, CabecalhoPagina, Carregando, Cartao, Dado, Selo } from '../components/ui.jsx';
 
 const TOM_STATUS = {
@@ -119,6 +119,13 @@ export default function ReservaDetalhe() {
           <p>
             <strong>{reserva.hospede_nome}</strong> · {reserva.hospede_codigo}
           </p>
+          {podeVer(usuario, 'hospedes') && (
+            <p>
+              <Link to={`/hospedes/${reserva.hospede}`} className="link-acao">
+                Ver histórico do hóspede →
+              </Link>
+            </p>
+          )}
 
           <h2>Ações</h2>
           <div className="acoes-verticais">

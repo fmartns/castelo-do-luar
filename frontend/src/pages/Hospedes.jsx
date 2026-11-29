@@ -2,6 +2,7 @@
  * Cadastro e busca de hóspedes, com formulário em painel na mesma tela.
  */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, errosDeCampo, ApiError, query } from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
 import { useConsulta } from '../lib/hooks.js';
@@ -171,11 +172,9 @@ export default function Hospedes() {
                   <th scope="col">Documento</th>
                   <th scope="col">Telefone</th>
                   <th scope="col">E-mail</th>
-                  {podeCriar && (
-                    <th scope="col">
-                      <span className="sr-only">Ação</span>
-                    </th>
-                  )}
+                  <th scope="col">
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -188,13 +187,18 @@ export default function Hospedes() {
                     <td data-label="Documento">{hospede.documento || '—'}</td>
                     <td data-label="Telefone">{hospede.telefone || '—'}</td>
                     <td data-label="E-mail">{hospede.email || '—'}</td>
-                    {podeCriar && (
-                      <td data-label="Ação">
-                        <button type="button" className="link-acao" onClick={() => editar(hospede)}>
-                          Editar →
-                        </button>
-                      </td>
-                    )}
+                    <td data-label="Ações">
+                      <div className="acoes-linha">
+                        <Link to={`/hospedes/${hospede.id}`} className="link-acao">
+                          Histórico →
+                        </Link>
+                        {podeCriar && (
+                          <button type="button" className="link-acao" onClick={() => editar(hospede)}>
+                            Editar →
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>

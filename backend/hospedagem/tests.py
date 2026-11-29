@@ -228,3 +228,123 @@ class PermissoesDeHospedagemTests(TestCase):
         resposta = self.recepcao.post(f"/api/checkin/{reserva.pk}/entrada/")
         self.assertEqual(resposta.status_code, 400)
         self.assertIn("limpeza pendente", resposta.json()["detail"])
+
+
+class HistoricoDoHospedeTests(TestCase):
+    """Cobre o histórico de estadias do hóspede (RF04)."""
+
+    def setUp(self):
+        """Cria uma suíte, um hóspede e um cliente da recepção."""
+        self.suite = criar_suite()
+        self.hospede = criar_hospede("Fernanda Lopes")
+        self.recepcao = APIClient()
+        self.recepcao.force_login(
+            criar_usuario("recepcao"), backend="django.contrib.auth.backends.ModelBackend"
+        )
+
+    def _reserva(self, entrada, saida, status):
+        """Cria uma reserva do hóspede no período e no status informados."""
+        return Reserva.objects.create(
+            hospede=self.hospede,
+            suite=self.suite,
+            origem=Reserva.ORIGEM_DIRETO,
+            entrada=dias(entrada),
+            saida=dias(saida),
+            pessoas=2,
+            tarifa_diaria=self.suite.tarifa_base,
+            status=status,
+        )
+
+    def test_historico_lista_da_mais_recente_para_a_mais_antiga(self):
+        """As estadias vêm ordenadas pela entrada, da mais nova para a mais antiga."""
+        antiga = self._reserva(-10, -8, Reserva.STATUS_FINALIZADA)
+        futura = self._reserva(5, 7, Reserva.STATUS_CONFIRMADA)
+        resposta = self.recepcao.get(f"/api/hospedes/{self.hospede.pk}/estadias/")
+        self.assertEqual(resposta.status_code, 200, resposta.content)
+        codigos = [e["codigo"] for e in resposta.json()["estadias"]]
+        self.assertEqual(codigos, [futura.codigo, antiga.codigo])
+
+    def test_resumo_conta_so_estadias_finalizadas_como_realizadas(self):
+        """Canceladas e futuras aparecem na lista, mas não somam estadias nem noites realizadas."""
+        self._reserva(-10, -8, Reserva.STATUS_FINALIZADA)
+        self._reserva(-6, -3, Reserva.STATUS_FINALIZADA)
+        self._reserva(5, 7, Reserva.STATUS_CONFIRMADA)
+        self._reserva(20, 22, Reserva.STATUS_CANCELADA)
+        resumo = self.recepcao.get(f"/api/hospedes/{self.hospede.pk}/estadias/").json()["resumo"]
+        self.assertEqual(
+            resumo, {"estadias_realizadas": 2, "noites_realizadas": 5, "proximas": 1, "canceladas": 1}
+        )
+
+    def test_historico_nao_mistura_outro_hospede(self):
+        """Reservas de outro hóspede não entram no histórico."""
+        outro = criar_hospede("Paula Dias")
+        Reserva.objects.create(
+            hospede=outro,
+            suite=self.suite,
+            origem=Reserva.ORIGEM_DIRETO,
+            entrada=dias(1),
+            saida=dias(2),
+            pessoas=1,
+            tarifa_diaria=self.suite.tarifa_base,
+        )
+        resposta = self.recepcao.get(f"/api/hospedes/{self.hospede.pk}/estadias/")
+        self.assertEqual(resposta.json()["estadias"], [])
+
+    def test_financeiro_nao_acessa_historico(self):
+        """O perfil financeiro não tem a área de hóspedes e recebe 403."""
+        cliente = APIClient()
+        cliente.force_login(criar_usuario("financeiro"), backend="django.contrib.auth.backends.ModelBackend")
+        self.assertEqual(cliente.get(f"/api/hospedes/{self.hospede.pk}/estadias/").status_code, 403)
+
+
+class GradeDeDisponibilidadeTests(TestCase):
+    """Cobre a grade de disponibilidade por período do calendário (RF08)."""
+
+    def setUp(self):
+        """Cria uma suíte, um hóspede e um cliente da recepção."""
+        self.suite = criar_suite()
+        self.hospede = criar_hospede()
+        self.recepcao = APIClient()
+        self.recepcao.force_login(
+            criar_usuario("recepcao"), backend="django.contrib.auth.backends.ModelBackend"
+        )
+
+    def _reserva(self, entrada, saida, status=Reserva.STATUS_CONFIRMADA):
+        """Cria uma reserva da suíte no período e no status informados."""
+        return Reserva.objects.create(
+            hospede=self.hospede,
+            suite=self.suite,
+            origem=Reserva.ORIGEM_DIRETO,
+            entrada=dias(entrada),
+            saida=dias(saida),
+            pessoas=2,
+            tarifa_diaria=self.suite.tarifa_base,
+            status=status,
+        )
+
+    def _estados(self, dias_pedidos=5):
+        """Devolve a lista de estados da suíte, dia a dia, a partir de hoje."""
+        resposta = self.recepcao.get(f"/api/calendario/?data={dias(0).isoformat()}&dias={dias_pedidos}")
+        self.assertEqual(resposta.status_code, 200, resposta.content)
+        return [c["estado"] for c in resposta.json()["periodo"]["suites"][0]["celulas"]]
+
+    def test_dia_da_saida_fica_livre_para_nova_chegada(self):
+        """A reserva ocupa as noites de entrada até a véspera da saída."""
+        self._reserva(1, 3)
+        self.assertEqual(self._estados(), ["livre", "confirmada", "confirmada", "livre", "livre"])
+
+    def test_reserva_cancelada_nao_ocupa_a_suite(self):
+        """Uma reserva cancelada deixa o período livre na grade."""
+        self._reserva(1, 3, Reserva.STATUS_CANCELADA)
+        self.assertEqual(self._estados(), ["livre"] * 5)
+
+    def test_grade_sem_pedir_dias_nao_vem_na_resposta(self):
+        """Sem o parâmetro dias, o calendário continua devolvendo só a agenda do dia."""
+        resposta = self.recepcao.get("/api/calendario/")
+        self.assertNotIn("periodo", resposta.json())
+
+    def test_quantidade_de_dias_invalida_e_recusada(self):
+        """Valores fora do limite de 31 dias respondem 400."""
+        self.assertEqual(self.recepcao.get("/api/calendario/?dias=0").status_code, 400)
+        self.assertEqual(self.recepcao.get("/api/calendario/?dias=99").status_code, 400)
+        self.assertEqual(self.recepcao.get("/api/calendario/?dias=abc").status_code, 400)

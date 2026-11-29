@@ -1,6 +1,6 @@
 """Popula o banco com usuários, suítes e movimentos fictícios para demonstração.
 
-Os dados seguem as telas do Figma (suítes Aurora, Luar, Jardim e Mirante) e são
+Os dados seguem as telas do Figma (suítes Aurora, Luar, Jardim e Mirante, completadas até as oito da pousada) e são
 todos fictícios, como exige o plano do projeto. O comando é idempotente: pode
 rodar mais de uma vez sem duplicar usuários nem movimentos.
 """
@@ -67,12 +67,16 @@ class Command(BaseCommand):
                 self.stdout.write(f"Usuário criado: {email} ({perfil})")
 
     def _criar_suites(self):
-        """Cadastra as quatro suítes mostradas nas telas do protótipo."""
+        """Cadastra as oito suítes da pousada, sendo as quatro primeiras as do protótipo."""
         dados = [
             ("01", "Aurora", 2, "280.00", "Cama de casal, varanda e vista para o jardim."),
             ("02", "Luar", 3, "340.00", "Cama de casal e uma de solteiro, no piso térreo."),
             ("03", "Jardim", 2, "260.00", "Cama de casal e janela voltada para o pátio."),
             ("04", "Mirante", 4, "420.00", "Cama de casal e duas de solteiro, vista para a serra."),
+            ("05", "Alvorada", 2, "290.00", "Cama de casal e janela voltada para o nascente."),
+            ("06", "Palmeira", 3, "330.00", "Cama de casal e uma de solteiro, com varanda para o jardim."),
+            ("07", "Brisa", 2, "270.00", "Cama de casal e ventilação cruzada, perto da área de convivência."),
+            ("08", "Castelo", 4, "460.00", "Suíte ampla com cama de casal, duas de solteiro e vista para o mar."),
         ]
         suites = {}
         for codigo, nome, capacidade, tarifa, descricao in dados:

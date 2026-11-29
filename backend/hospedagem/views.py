@@ -83,6 +83,14 @@ class HospedeViewSet(viewsets.ModelViewSet):
             )
         return consulta
 
+    @action(detail=True, methods=["get"], url_path="estadias")
+    def estadias(self, request, pk=None):
+        """Devolve os dados do hóspede e o histórico das estadias dele."""
+        hospede = self.get_object()
+        return Response(
+            {"hospede": HospedeSerializer(hospede).data, **consultas.historico_do_hospede(hospede)}
+        )
+
 
 class ReservaViewSet(viewsets.ModelViewSet):
     """Reservas da pousada, com filtros por status, origem, período e busca textual."""
@@ -236,6 +244,9 @@ def _item_checkin(reserva):
     }
 
 
+DIAS_MAXIMOS_DA_GRADE = 31
+
+
 class CalendarioView(APIView):
     """Agenda do dia por suíte, mostrando reservas e estados operacionais."""
 
@@ -245,4 +256,12 @@ class CalendarioView(APIView):
     def get(self, request):
         """Retorna as suítes com as reservas que tocam a data pedida (padrão: hoje)."""
         data = data_da_query(request.query_params.get("data"))
-        return Response({"data": data, "suites": consultas.quadro_do_dia_por_suite(data)})
+        resposta = {"data": data, "suites": consultas.quadro_do_dia_por_suite(data)}
+        dias = request.query_params.get("dias")
+        if dias:
+            if not dias.isdigit() or not 1 <= int(dias) <= DIAS_MAXIMOS_DA_GRADE:
+                raise ValidationError(
+                    {"dias": f"Informe de 1 a {DIAS_MAXIMOS_DA_GRADE} dias para a grade."}
+                )
+            resposta["periodo"] = consultas.grade_de_disponibilidade(data, int(dias))
+        return Response(resposta)
