@@ -118,6 +118,11 @@ textarea {
   overflow-y: auto;
 }
 
+/* Sem isto, a coluna comprime os itens quando o menu é mais alto que a tela e o botão redondo vira oval. */
+.menu-lateral > * {
+  flex-shrink: 0;
+}
+
 .menu-lateral nav {
   display: flex;
   flex-direction: column;
@@ -363,6 +368,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   padding: 0;
