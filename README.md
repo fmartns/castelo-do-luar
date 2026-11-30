@@ -13,6 +13,17 @@ Sistema web de gestão para a pousada **Castelo do Luar** (Penha/SC), desenvolvi
 - **Configurações:** dados da pousada, equipe e perfis, matriz de permissões e canais de venda (Booking e Airbnb, em modo simulado).
 - **Acesso seguro:** login com e-mail, senha e segundo fator (TOTP), com permissões por perfil: gestor, recepção, operação e financeiro.
 
+## Telas do sistema
+
+Capturas do ambiente de teste com os dados de demonstração.
+
+| | |
+| --- | --- |
+| **Login (senha)**<br><img src="docs/telas/01-login.png" alt="Tela de login com e-mail e senha"> | **Login (segundo fator)**<br><img src="docs/telas/02-login-2fa.png" alt="Etapa do código do aplicativo autenticador"> |
+| **Painel**<br><img src="docs/telas/03-painel.png" alt="Painel com indicadores do dia e do caixa"> | **Calendário e disponibilidade**<br><img src="docs/telas/04-calendario.png" alt="Agenda do dia e grade de disponibilidade de 14 dias"> |
+| **Reservas**<br><img src="docs/telas/05-reservas.png" alt="Lista de reservas com filtros"> | **Suítes**<br><img src="docs/telas/06-suites.png" alt="Cartões das suítes com ocupação, limpeza e manutenção"> |
+| **Financeiro**<br><img src="docs/telas/07-financeiro.png" alt="Lançamentos de receitas e despesas"> | **Histórico do hóspede**<br><img src="docs/telas/08-hospede-historico.png" alt="Contato, indicadores e estadias de um hóspede"> |
+
 ## Tecnologias
 
 | Camada | Tecnologias |
