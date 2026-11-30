@@ -15,7 +15,7 @@ Sistema web de gestão para a pousada **Castelo do Luar** (Penha/SC), desenvolvi
 
 ## Telas do sistema
 
-Capturas do ambiente de teste com os dados de demonstração.
+Capturas da aplicação publicada em https://castelo.fmartns.dev, com os dados de demonstração.
 
 | | |
 | --- | --- |
@@ -30,8 +30,8 @@ Capturas do ambiente de teste com os dados de demonstração.
 | --- | --- |
 | Frontend | React 19, React Router 7, Vite 8, qrcode.react |
 | Backend | Python 3.13, Django 5.2, Django REST Framework, pyotp (2FA), WhiteNoise, Gunicorn |
-| Banco de dados | PostgreSQL (produção, Render) e SQLite (desenvolvimento local) |
-| Deploy | Render (Docker, com Blueprint em `render.yaml`) |
+| Banco de dados | PostgreSQL (produção, em Docker) e SQLite (desenvolvimento local) |
+| Deploy | Docker Compose em servidor próprio, Caddy para HTTPS e GitHub Actions |
 
 ## Estrutura do repositório
 
@@ -40,7 +40,8 @@ castelo-do-luar/
 ├── backend/          API Django (apps: accounts, hospedagem, operacao, crm, financeiro, painel, canais, core)
 ├── frontend/         Aplicação React (Vite)
 ├── Dockerfile        Imagem de produção (compila o React e sobe o Django)
-├── render.yaml       Configuração do serviço e do banco no Render
+├── deploy/           Docker Compose e configuração do Caddy do servidor
+├── .github/          Workflow de deploy automático
 └── README.md
 ```
 
@@ -98,7 +99,7 @@ python manage.py test
 
 ## Variáveis de ambiente
 
-O modelo completo está em [`backend/.env.example`](backend/.env.example). Em desenvolvimento local, todas são opcionais. No Render, elas são configuradas no painel do serviço (a maioria já vem pelo `render.yaml`).
+O modelo completo está em [`backend/.env.example`](backend/.env.example). Em desenvolvimento local, todas são opcionais. No ambiente de produção, as variáveis ficam nos secrets e variables do GitHub (veja a seção Deploy).
 
 | Variável | Uso |
 | --- | --- |
@@ -116,6 +117,23 @@ O frontend não usa variáveis de ambiente, porque a API é servida pelo mesmo d
 
 - **Criação das tabelas:** as migrações do Django geram todas as tabelas. Basta rodar `python manage.py migrate` no banco vazio.
 - **Dados mínimos:** `python manage.py popular_demo` é idempotente e cria as oito suítes, hóspedes, reservas, lançamentos, tarefas, leads e os quatro usuários de teste. Pode ser executado várias vezes sem duplicar registros.
+
+### Usar PostgreSQL na máquina local (opcional)
+
+Por padrão, o projeto usa SQLite. Para testar com o mesmo banco da produção, suba um PostgreSQL em Docker e aponte a `DATABASE_URL` para ele:
+
+```bash
+docker run -d --name castelo-db -p 5432:5432 \
+  -e POSTGRES_USER=castelo -e POSTGRES_PASSWORD=castelo -e POSTGRES_DB=castelo_do_luar \
+  postgres:17-alpine
+
+export DATABASE_URL=postgres://castelo:castelo@localhost:5432/castelo_do_luar
+cd backend
+python manage.py migrate
+python manage.py popular_demo
+```
+
+Em outro banco (como um PostgreSQL gerenciado), basta trocar a URL pela informada pelo provedor, no formato `postgres://usuario:senha@host:porta/banco`.
 
 ## Usuários de teste
 
@@ -145,20 +163,12 @@ python -c "import pyotp; print(pyotp.TOTP('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP').no
 
 ## Deploy
 
-- **Ambiente de teste:** https://castelo.fmartns.dev
-- **Aplicação pública:** [preencher com o link do Render após o deploy]
-- **Painel administrativo Django:** [link da aplicação]/admin/ (somente para diagnóstico técnico)
+- **Aplicação pública:** https://castelo.fmartns.dev
+- **Painel administrativo Django:** https://castelo.fmartns.dev/admin/ (somente para diagnóstico técnico)
 
-Como publicar no Render:
+O frontend e a API são servidos pelo mesmo endereço, então não há um segundo link. As chamadas da interface vão para `/api/` no próprio domínio.
 
-1. Crie uma conta no Render e conecte o repositório do GitHub.
-2. Escolha **New > Blueprint** e selecione o repositório. O Render lê o `render.yaml` e cria o serviço web e o banco PostgreSQL.
-3. Aguarde o build. O `Dockerfile` compila o React, roda as migrações e inicia o Gunicorn.
-4. Na primeira execução, `CARREGAR_DEMO=1` popula os dados de demonstração. Depois disso, altere a variável para `0` e troque as senhas dos usuários de teste.
-
-O plano gratuito do Render pode suspender o serviço por inatividade e o PostgreSQL gratuito tem prazo de validade. Confira o status antes de apresentar.
-
-### Ambiente de teste em servidor próprio
+### Publicação automática no servidor
 
 A cada push na `main`, o workflow [`deploy-teste.yml`](.github/workflows/deploy-teste.yml) roda os testes e atualiza o servidor por SSH. No servidor, o Docker Compose ([`deploy/docker-compose.yml`](deploy/docker-compose.yml)) sobe a aplicação e o PostgreSQL, e o Caddy ([`deploy/castelo.caddy`](deploy/castelo.caddy)) cuida do HTTPS. As variáveis ficam no GitHub, em **Settings > Secrets and variables > Actions**:
 
