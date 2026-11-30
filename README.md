@@ -117,7 +117,13 @@ Todos usam a mesma senha e o mesmo segredo de 2FA.
 | Operação | joana@castelodoluar.com.br | CasteloDemo2026! |
 | Financeiro | pedro@castelodoluar.com.br | CasteloDemo2026! |
 
-**Segundo fator (TOTP):** cadastre a chave `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` em um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) como chave manual, em conta baseada em tempo. Também é possível gerar o código no terminal:
+**Segundo fator (TOTP):** cadastre a chave `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP` em um aplicativo autenticador (Google Authenticator, Microsoft Authenticator ou similar) como chave manual, em conta baseada em tempo, ou leia o QR code abaixo com o aplicativo:
+
+<p align="center">
+  <img src="docs/qr-2fa-demo.png" alt="QR code do segundo fator dos usuários de teste" width="220">
+</p>
+
+Também é possível gerar o código no terminal:
 
 ```bash
 cd backend
