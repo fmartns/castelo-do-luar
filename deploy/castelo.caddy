@@ -1,0 +1,6 @@
+# Cópia de referência do site configurado no servidor em /etc/caddy/conf.d/castelo.caddy.
+# O Caddy emite e renova o certificado HTTPS sozinho, desde que o DNS aponte para o servidor.
+castelo.fmartns.dev {
+	encode gzip zstd
+	reverse_proxy 127.0.0.1:10000
+}

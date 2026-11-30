@@ -128,6 +128,7 @@ python -c "import pyotp; print(pyotp.TOTP('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP').no
 
 ## Deploy
 
+- **Ambiente de teste:** https://castelo.fmartns.dev
 - **Aplicação pública:** [preencher com o link do Render após o deploy]
 - **Painel administrativo Django:** [link da aplicação]/admin/ (somente para diagnóstico técnico)
 
@@ -139,6 +140,22 @@ Como publicar no Render:
 4. Na primeira execução, `CARREGAR_DEMO=1` popula os dados de demonstração. Depois disso, altere a variável para `0` e troque as senhas dos usuários de teste.
 
 O plano gratuito do Render pode suspender o serviço por inatividade e o PostgreSQL gratuito tem prazo de validade. Confira o status antes de apresentar.
+
+### Ambiente de teste em servidor próprio
+
+A cada push na `main`, o workflow [`deploy-teste.yml`](.github/workflows/deploy-teste.yml) roda os testes e atualiza o servidor por SSH. No servidor, o Docker Compose ([`deploy/docker-compose.yml`](deploy/docker-compose.yml)) sobe a aplicação e o PostgreSQL, e o Caddy ([`deploy/castelo.caddy`](deploy/castelo.caddy)) cuida do HTTPS. As variáveis ficam no GitHub, em **Settings > Secrets and variables > Actions**:
+
+| Nome | Tipo | Uso |
+|---|---|---|
+| `DEPLOY_SSH_KEY` | secret | Chave privada do usuário de deploy |
+| `DEPLOY_KNOWN_HOSTS` | secret | Impressão digital do servidor, para evitar conexão a um host falso |
+| `DJANGO_SECRET_KEY` | secret | Chave secreta do Django |
+| `POSTGRES_PASSWORD` | secret | Senha do banco |
+| `DEPLOY_HOST` e `DEPLOY_USER` | variable | Endereço e usuário do servidor |
+| `DOMINIO` | variable | Domínio do ambiente, usado em hosts permitidos e origens CSRF |
+| `CARREGAR_DEMO` | variable | 1 carrega os dados de demonstração na inicialização |
+
+O arquivo `deploy/.env` é gerado no servidor a cada deploy e não é versionado.
 
 ## Equipe
 

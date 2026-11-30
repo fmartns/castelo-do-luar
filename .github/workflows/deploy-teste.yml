@@ -1,0 +1,85 @@
+# Roda os testes e publica a main no servidor de teste a cada push.
+# As variáveis ficam no GitHub: secrets (valores sensíveis) e variables (valores comuns).
+name: Deploy de teste
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Evita dois deploys ao mesmo tempo no mesmo servidor.
+concurrency:
+  group: deploy-teste
+  cancel-in-progress: false
+
+jobs:
+  testes:
+    name: Testes do backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - run: python manage.py test
+        working-directory: backend
+
+  deploy:
+    name: Publicar no servidor
+    needs: testes
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DOMINIO: ${{ vars.DOMINIO }}
+    steps:
+      - name: Preparar acesso SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Atualizar o código para a main
+        run: |
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
+            'set -e; cd /opt/castelo-do-luar; git fetch --prune origin main; git reset --hard origin/main'
+
+      - name: Gravar as variáveis de ambiente no servidor
+        env:
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          CARREGAR_DEMO: ${{ vars.CARREGAR_DEMO }}
+        run: |
+          {
+            echo "DJANGO_DEBUG=0"
+            echo "DJANGO_SECRET_KEY=$DJANGO_SECRET_KEY"
+            echo "DJANGO_ALLOWED_HOSTS=$DOMINIO"
+            echo "DJANGO_CSRF_TRUSTED_ORIGINS=https://$DOMINIO"
+            echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD"
+            echo "CARREGAR_DEMO=${CARREGAR_DEMO:-0}"
+          } | ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
+            'umask 077; cat > /opt/castelo-do-luar/deploy/.env'
+
+      - name: Subir os contêineres
+        run: |
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
+            'set -e; cd /opt/castelo-do-luar/deploy; docker compose up -d --build --remove-orphans; docker image prune -f'
+
+      - name: Verificar a saúde da aplicação
+        run: |
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "DOMINIO=$DOMINIO bash -s" <<'REMOTO'
+          for tentativa in $(seq 1 30); do
+            if curl -fsS -H "Host: $DOMINIO" -H "X-Forwarded-Proto: https" http://127.0.0.1:10000/api/saude/; then
+              echo; echo "Aplicação saudável"; exit 0
+            fi
+            sleep 3
+          done
+          echo "A aplicação não respondeu a tempo"; docker compose -f /opt/castelo-do-luar/deploy/docker-compose.yml logs --tail 50 app; exit 1
+          REMOTO
